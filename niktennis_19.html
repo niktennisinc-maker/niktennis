@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NikTennis</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#C8F04B;--dark:#0E1210;--card:#161A17;--border:#2A2E2B;--muted:#6B7068;--white:#F0F4EE;--red:#FF4D4D;--gold:#F5C842;--orange:#f97316;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--white);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+#splash{align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.splash-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,#1e3a1a 0%,var(--dark) 70%);}
+.splash-content{position:relative;text-align:center;padding:40px 24px;}
+.splash-logo{font-family:'Bebas Neue',sans-serif;font-size:80px;letter-spacing:4px;color:var(--white);line-height:1;}
+.splash-logo span{color:var(--green);}
+.splash-sub{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:60px;}
+.splash-ball{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c8f04b,#7ab02a);margin:0 auto 48px;box-shadow:0 0 40px rgba(200,240,75,.4);animation:float 3s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:36px;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.btn-primary{background:var(--green);color:var(--dark);font-family:'DM Sans',sans-serif;font-weight:700;font-size:15px;border:none;border-radius:50px;padding:16px 48px;cursor:pointer;transition:transform .15s,box-shadow .15s;display:inline-block;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(200,240,75,.3);}
+.btn-secondary{background:transparent;color:var(--muted);border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;font-weight:500;font-size:14px;border-radius:50px;padding:14px 40px;cursor:pointer;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 0;flex-shrink:0;}
+.topbar-logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;}
+.topbar-logo span{color:var(--green);}
+.back-btn{background:var(--card);border:1.5px solid var(--border);color:var(--white);border-radius:50px;padding:8px 16px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.avatar-chip{background:var(--green);color:var(--dark);border-radius:50px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;}
+.lvl{display:inline-block;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700;}
+.lvl-30{background:rgba(59,130,246,.15);color:#60a5fa;border:1px solid rgba(59,130,246,.3);}
+.lvl-35{background:rgba(168,85,247,.15);color:#c084fc;border:1px solid rgba(168,85,247,.3);}
+.lvl-40{background:rgba(200,240,75,.12);color:var(--green);border:1px solid rgba(200,240,75,.3);}
+.lvl-45{background:rgba(249,115,22,.15);color:#fb923c;border:1px solid rgba(249,115,22,.3);}
+.lvl-mix{background:linear-gradient(90deg,rgba(168,85,247,.15),rgba(200,240,75,.12));color:#c084fc;border:1px solid rgba(168,85,247,.3);}
+.tabs{display:flex;gap:4px;padding:20px 20px 0;border-bottom:1px solid var(--border);}
+.tab{padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;}
+.tab.active{color:var(--green);border-bottom-color:var(--green);}
+.tab-content{display:none;padding:20px;flex:1;overflow-y:auto;}
+.tab-content.active{display:block;}
+.section-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.form-box{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:18px;margin-bottom:20px;}
+.form-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.form-group{flex:1;min-width:90px;}
+.form-group label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;}
+.form-group select,.form-group input{width:100%;background:var(--dark);border:1.5px solid var(--border);color:var(--white);border-radius:10px;padding:10px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;}
+.form-group select:focus,.form-group input:focus{border-color:var(--green);}
+.form-group select option{background:var(--dark);}
+.btn-add{width:100%;background:var(--green);color:var(--dark);border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.slot-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;animation:slideIn .2s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.spots-badge{background:rgba(200,240,75,.12);color:var(--green);border:1px solid rgba(200,240,75,.3);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600;display:inline-block;}
+.spots-badge.full{background:rgba(255,77,77,.12);color:var(--red);border-color:rgba(255,77,77,.3);}
+.pending-badge{background:rgba(249,115,22,.12);color:#f97316;border:1px solid rgba(249,115,22,.3);border-radius:20px;padding:3px 8px;font-size:10px;font-weight:700;}
+.pkg-badge{background:rgba(245,200,66,.12);color:var(--gold);border:1px solid rgba(245,200,66,.3);border-radius:20px;padding:3px 8px;font-size:10px;font-weight:700;}
+.btn-icon{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;}
+.btn-sm{background:none;border:1.5px solid var(--border);color:var(--muted);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.btn-sm.green{border-color:var(--green);color:var(--green);}
+.btn-sm.green:hover{background:var(--green);color:var(--dark);}
+.btn-sm.red:hover{border-color:var(--red);color:var(--red);}
+.stats-row{display:flex;gap:10px;margin-bottom:20px;}
+.stat-box{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--green);line-height:1;}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.5px;}
+.list-item{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;animation:slideIn .2s ease;}
+.item-name{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.item-detail{font-size:12px;color:var(--muted);margin-top:3px;}
+.item-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;}
+.share-banner{background:rgba(200,240,75,.06);border:1.5px solid rgba(200,240,75,.2);border-radius:14px;padding:14px 16px;margin-bottom:16px;}
+.share-link-box{background:var(--dark);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;}
+.copy-btn{background:var(--green);color:var(--dark);border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.client-header{padding:24px 20px 16px;}
+.client-header h1{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;}
+.client-header p{color:var(--muted);font-size:13px;margin-top:4px;}
+.pkg-banner{margin:0 20px 12px;padding:14px 16px;background:rgba(245,200,66,.08);border:1.5px solid rgba(245,200,66,.25);border-radius:14px;display:flex;justify-content:space-between;align-items:center;}
+.available-slots{padding:0 20px 20px;flex:1;overflow-y:auto;}
+.day-group{margin-bottom:20px;}
+.day-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.client-slot{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:border-color .15s,transform .1s;}
+.client-slot:hover{border-color:var(--green);transform:translateX(2px);}
+.client-slot.booked,.client-slot.booked:hover{opacity:.55;cursor:not-allowed;transform:none;border-color:var(--border);}
+.client-slot.pending-slot{border-color:rgba(249,115,22,.4);}
+.slot-price-tag{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--green);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border:1.5px solid var(--border);border-radius:24px 24px 0 0;padding:28px 24px 40px;width:100%;max-width:480px;animation:slideUp .3s ease;max-height:90vh;overflow-y:auto;position:relative;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 24px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.modal-close{position:absolute;top:16px;right:20px;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;}
+.slot-info-box{background:var(--dark);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:20px;}
+.pay-option{background:var(--dark);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .15s;margin-bottom:10px;}
+.pay-option:hover,.pay-option.sel{border-color:var(--green);}
+.pay-radio{margin-left:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all .15s;}
+.pay-option.sel .pay-radio{border-color:var(--green);background:var(--green);}
+.pay-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.confirm-btn{width:100%;background:var(--green);color:var(--dark);border:none;border-radius:12px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;}
+.confirm-btn:disabled{opacity:.35;cursor:not-allowed;}
+.pack-row{background:rgba(245,200,66,.07);border:1.5px solid rgba(245,200,66,.2);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:12px;}
+#success{align-items:center;justify-content:center;background:var(--dark);text-align:center;padding:40px 24px;}
+.s-ball{width:90px;height:90px;border-radius:50%;margin:0 auto 28px;display:flex;align-items:center;justify-content:center;font-size:40px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.s-title{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:2px;margin-bottom:8px;}
+.s-msg{color:var(--muted);font-size:14px;line-height:1.6;max-width:280px;margin:0 auto 28px;}
+.s-detail{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:20px;width:100%;max-width:320px;margin:0 auto 28px;text-align:left;}
+.s-detail .row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border);}
+.s-detail .row:last-child{border-bottom:none;}
+.s-detail .k{color:var(--muted);}
+.input-field{width:100%;background:var(--card);border:1.5px solid var(--border);color:var(--white);border-radius:12px;padding:14px 16px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:12px;transition:border-color .15s;}
+.input-field:focus{border-color:var(--green);}
+.login-btn{width:100%;background:var(--green);color:var(--dark);border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.coach-btn{width:100%;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:12px;padding:13px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .15s,color .15s;}
+.coach-btn:hover{border-color:var(--white);color:var(--white);}
+.divider{text-align:center;color:var(--muted);font-size:12px;margin:16px 0;}
+.alert-box{background:rgba(255,77,77,.1);border:1.5px solid rgba(255,77,77,.3);border-radius:12px;padding:12px 16px;margin:0 20px 12px;font-size:13px;color:#ff8080;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px;}
+.empty-state .ei{font-size:40px;margin-bottom:12px;}
+.loading{text-align:center;padding:60px 20px;color:var(--muted);}
+.loading .spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="screen active" id="splash">
+  <div class="splash-bg"></div>
+  <div class="splash-content">
+    <div class="splash-ball">🎾</div>
+    <div class="splash-logo">NIK<span>TENNIS</span></div>
+    <div class="splash-sub">Book · Play · Improve</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <button class="btn-primary" onclick="showScreen('login')">Get Started</button>
+      <div style="margin-top:24px;font-size:11px;color:var(--border);cursor:pointer;" onclick="askCoachPassword()">coach</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen" id="login">
+  <div class="topbar">
+    <div class="topbar-logo">NIK<span>TENNIS</span></div>
+    <button class="back-btn" onclick="showScreen('splash')">← Back</button>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;">
+    <div style="width:100%;max-width:360px;">
+      <div id="login-view">
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;margin-bottom:4px;">Welcome</h2>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:24px;">Sign in or create your account</p>
+        <input class="input-field" type="email" placeholder="Email address" id="auth-email">
+        <input class="input-field" type="password" placeholder="Password" id="auth-password">
+        <div id="signup-extras" style="display:none;">
+          <input class="input-field" type="text" placeholder="Your full name" id="auth-name">
+          <div style="margin-bottom:12px;">
+            <label style="font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Your USTA Level</label>
+            <select class="input-field" id="auth-level" style="margin-bottom:0;">
+              <option value="">— Select your level —</option>
+              <option value="3.0">3.0</option>
+              <option value="3.5">3.5</option>
+              <option value="4.0">4.0</option>
+              <option value="4.5">4.5+</option>
+            </select>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:14px;">Your coach can adjust your level if needed.</div>
+        </div>
+        <div id="auth-error" style="color:var(--red);font-size:13px;margin-bottom:10px;display:none;"></div>
+        <button class="login-btn" id="auth-btn" onclick="handleAuth()">Sign In →</button>
+        <div class="divider">— or —</div>
+        <button class="coach-btn" onclick="toggleSignup()" id="toggle-btn">Don't have an account? Sign Up</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COACH -->
+<div class="screen" id="coach">
+  <div class="topbar">
+    <div class="topbar-logo">NIK<span>TENNIS</span></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="avatar-chip">NIK</div>
+      <button class="back-btn" onclick="signOut()" style="font-size:11px;padding:6px 12px;">Sign Out</button>
+    </div>
+  </div>
+  <div style="padding:20px 20px 0;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;">Dashboard</div>
+    <div style="color:var(--muted);font-size:13px;margin-top:2px;" id="coach-date"></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('schedule',this)">📅 Schedule</div>
+    <div class="tab" onclick="switchTab('bookings',this)">📋 Bookings</div>
+    <div class="tab" onclick="switchTab('clients',this)">👥 Clients</div>
+    <div class="tab" onclick="switchTab('settings',this)">⚙️ Settings</div>
+  </div>
+
+  <!-- SCHEDULE TAB -->
+  <div class="tab-content active" id="tab-schedule">
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="s-slots">0</div><div class="stat-lbl">Slots</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-booked">0</div><div class="stat-lbl">Booked</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-revenue">$0</div><div class="stat-lbl">Revenue</div></div>
+    </div>
+    <div class="section-label">Add New Slot</div>
+    <div class="form-box">
+      <div class="form-row">
+        <div class="form-group"><label>Day</label>
+          <select id="s-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+        </div>
+        <div class="form-group"><label>Time</label><input type="time" id="s-time" value="10:00"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Level</label>
+          <select id="s-level">
+            <option value="3.0">3.0</option>
+            <option value="3.0-3.5">3.0 / 3.5 Mixed</option>
+            <option value="3.5">3.5</option>
+            <option value="3.5-4.0">3.5 / 4.0 Mixed</option>
+            <option value="4.0">4.0</option>
+            <option value="4.5">4.5+</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Max</label>
+          <select id="s-max"><option value="4">4</option><option value="3">3</option><option value="2">2</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Location</label>
+          <select id="s-location">
+            <option value="New Rochelle Tennis Club">New Rochelle Tennis Club</option>
+            <option value="Old Oaks CC">Old Oaks CC</option>
+            <option value="Greenberg Indoors">Greenberg Indoors</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addSlot()">+ Add Slot</button>
+    </div>
+    <div class="section-label">This Week</div>
+    <div id="slots-list"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- BOOKINGS TAB -->
+  <div class="tab-content" id="tab-bookings">
+    <div class="section-label">All Bookings</div>
+    <div id="bookings-list"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- CLIENTS TAB -->
+  <div class="tab-content" id="tab-clients">
+    <div class="share-banner">
+      <div style="font-size:13px;font-weight:600;color:var(--green);">🔗 Self-Signup Link</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Send to students — they sign up and you assign their level.</div>
+      <div class="share-link-box">
+        <span>niktennis.netlify.app</span>
+        <button class="copy-btn" onclick="copyLink(this)">Copy</button>
+      </div>
+    </div>
+    <div class="section-label">Add Client Manually</div>
+    <div class="form-box">
+      <div class="form-row">
+        <div class="form-group"><label>Name</label><input type="text" id="c-name" placeholder="Full name"></div>
+        <div class="form-group"><label>Level</label>
+          <select id="c-level"><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5+</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email or Phone</label><input type="text" id="c-contact" placeholder="email or phone"></div>
+      </div>
+      <button class="btn-add" onclick="addClientManually()">+ Add Client</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div class="section-label" style="margin:0;">Clients (<span id="c-count">0</span>)</div>
+      <select id="c-filter" onchange="renderClients()" style="background:var(--dark);border:1.5px solid var(--border);color:var(--white);border-radius:8px;padding:6px 10px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;">
+        <option value="all">All Levels</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5+</option>
+      </select>
+    </div>
+    <div id="clients-list"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-content" id="tab-settings">
+    <div class="section-label">Adjust Client Level</div>
+    <div class="form-box">
+      <div class="form-row">
+        <div class="form-group"><label>Find Client</label>
+          <input type="text" id="settings-search" placeholder="Type name..." oninput="renderSettingsClients()">
+        </div>
+      </div>
+      <div id="settings-clients-list"></div>
+    </div>
+    <div class="section-label">App Info</div>
+    <div class="form-box">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+        <div style="font-size:14px;font-weight:600;">Class Price</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--green);">$70</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+        <div style="font-size:14px;font-weight:600;">10-Class Pack</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);">$600</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;">
+        <div style="font-size:14px;font-weight:600;">Payment Window</div>
+        <div style="font-size:14px;font-weight:600;color:var(--orange);">1 Hour</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT VIEW -->
+<div class="screen" id="client">
+  <div class="topbar">
+    <div class="topbar-logo">NIK<span>TENNIS</span></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="avatar-chip" id="c-chip" onclick="openProfile()">YOU</div>
+      <button class="back-btn" onclick="signOut()" style="font-size:11px;padding:6px 12px;">Sign Out</button>
+    </div>
+  </div>
+  <div class="client-header">
+    <h1 id="c-greeting">Hey!</h1>
+    <p id="c-sublabel">Your sessions</p>
+  </div>
+  <div id="pkg-banner" class="pkg-banner" style="display:none;">
+    <div>
+      <div style="font-size:13px;">10-Class Pack: <strong style="color:var(--gold);"><span id="pkg-left">10</span> lessons left</strong></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">No charge until pack runs out</div>
+    </div>
+    <span style="font-size:20px;">🎟️</span>
+  </div>
+  <div id="pkg-last-alert" class="alert-box" style="display:none;">⚠️ Last lesson of your pack! Please renew after booking.</div>
+
+  <!-- PRICING CARD — shown when no package -->
+  <div id="pricing-card" style="margin:0 20px 16px;display:none;">
+    <div style="background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;">
+        <div>
+          <div style="font-size:13px;font-weight:600;">Per Class</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Pay each time you book</div>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--green);">$70</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--gold);">🎟️ 10-Class Pack</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Save $100 — book freely</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold);">$600</div>
+          <button onclick="buyPackDirect()" style="background:var(--gold);color:var(--dark);border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;">Buy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- YOUR BOOKINGS -->
+  <div style="padding:0 20px 4px;">
+    <div class="section-label">Your Bookings</div>
+    <div id="client-bookings-list"><div style="font-size:13px;color:var(--muted);padding:8px 0 16px;">No bookings yet.</div></div>
+  </div>
+
+  <!-- AVAILABLE SLOTS -->
+  <div style="padding:0 20px 4px;"><div class="section-label">Available Sessions</div></div>
+  <div class="available-slots" id="client-slots"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+</div>
+
+<!-- SUCCESS -->
+<div class="screen" id="success">
+  <div class="s-ball" id="s-ball">✓</div>
+  <div class="s-title" id="s-title">Booked!</div>
+  <p class="s-msg" id="s-msg"></p>
+  <div class="s-detail" id="s-detail"></div>
+  <button class="btn-primary" onclick="afterSuccess()">Back to Schedule</button>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">Book Session</div>
+    <div class="modal-sub" id="m-sub">Secure your spot</div>
+    <div class="slot-info-box">
+      <div style="font-size:12px;color:var(--muted);">Session</div>
+      <div style="font-size:15px;font-weight:600;margin-top:2px;" id="m-slot-name">—</div>
+      <div style="margin-top:6px;" id="m-slot-meta"></div>
+    </div>
+    <div id="m-pack-use" style="display:none;">
+      <div style="background:rgba(245,200,66,.08);border:1.5px solid rgba(245,200,66,.2);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="color:var(--gold);font-weight:600;font-size:14px;">Use Pack Lesson</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="m-pack-left">— lessons left</div>
+        </div>
+        <span style="font-size:22px;">🎟️</span>
+      </div>
+      <button class="confirm-btn" style="background:var(--gold);color:var(--dark);margin-bottom:12px;" onclick="confirmBooking('package')">Use 1 Pack Lesson — Book Free</button>
+      <div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:12px;">— or pay separately —</div>
+    </div>
+    <div id="m-pay-opts">
+      <div class="pack-row" onclick="buyPack()" id="m-buy-pack">
+        <div>
+          <div style="color:var(--gold);font-weight:600;font-size:14px;">🎟️ Buy 10-Class Pack</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Best value — 10 sessions</div>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);">$600</div>
+      </div>
+      <div class="section-label" style="margin-bottom:8px;">Pay for this class</div>
+      <div class="pay-option" onclick="selPay(this,'venmo')">
+        <div class="pay-icon" style="background:rgba(61,149,206,.12);">💙</div>
+        <div><div style="font-size:14px;font-weight:600;">Venmo</div><div style="font-size:11px;color:var(--muted);">@Nikola-Krajic</div></div>
+        <div class="pay-radio"></div>
+      </div>
+      <div class="pay-option" onclick="selPay(this,'zelle')">
+        <div class="pay-icon" style="background:rgba(107,33,168,.12);">💜</div>
+        <div><div style="font-size:14px;font-weight:600;">Zelle</div><div style="font-size:11px;color:var(--muted);">914-329-4034</div></div>
+        <div class="pay-radio"></div>
+      </div>
+      <button class="confirm-btn" id="m-confirm" onclick="confirmBooking('pay')" disabled style="margin-top:10px;">Select Payment Method</button>
+    </div>
+  </div>
+</div>
+
+<!-- PACK PURCHASE MODAL -->
+<div class="modal-overlay" id="pack-purchase-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('pack-purchase-modal').classList.remove('open')">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">Buy 10-Class Pack</div>
+    <div class="modal-sub">Choose how to send payment</div>
+    <div style="background:var(--dark);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13px;color:var(--muted);">Pack</div>
+        <div style="font-size:15px;font-weight:600;margin-top:2px;">10 Classes</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Book freely once activated</div>
+      </div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold);">$600</div>
+    </div>
+    <div class="section-label" style="margin-bottom:8px;">Send Payment To</div>
+    <div class="pay-option" onclick="selPackPay(this,'venmo')">
+      <div class="pay-icon" style="background:rgba(61,149,206,.12);">💙</div>
+      <div><div style="font-size:14px;font-weight:600;">Venmo</div><div style="font-size:11px;color:var(--muted);">@Nikola-Krajic</div></div>
+      <div class="pay-radio"></div>
+    </div>
+    <div class="pay-option" onclick="selPackPay(this,'zelle')">
+      <div class="pay-icon" style="background:rgba(107,33,168,.12);">💜</div>
+      <div><div style="font-size:14px;font-weight:600;">Zelle</div><div style="font-size:11px;color:var(--muted);">914-329-4034</div></div>
+      <div class="pay-radio"></div>
+    </div>
+    <button class="confirm-btn" id="pack-confirm-btn" onclick="confirmPackPurchase()" disabled style="margin-top:12px;background:var(--gold);color:var(--dark);">Select Payment Method</button>
+  </div>
+</div>
+
+<!-- CHANGE LEVEL MODAL -->
+<div class="modal-overlay" id="lvl-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('lvl-modal').classList.remove('open')">✕</button>
+    <div class="modal-handle"></div>
+    <div class="modal-title">Change Level</div>
+    <div class="modal-sub" id="lvl-modal-name"></div>
+    <div class="pay-option" onclick="setLevel('3.0')"><div><div style="font-size:14px;font-weight:600;">3.0</div></div><span class="lvl lvl-30">3.0</span></div>
+    <div class="pay-option" onclick="setLevel('3.5')"><div><div style="font-size:14px;font-weight:600;">3.5</div></div><span class="lvl lvl-35">3.5</span></div>
+    <div class="pay-option" onclick="setLevel('4.0')"><div><div style="font-size:14px;font-weight:600;">4.0</div></div><span class="lvl lvl-40">4.0</span></div>
+    <div class="pay-option" onclick="setLevel('4.5')"><div><div style="font-size:14px;font-weight:600;">4.5+</div></div><span class="lvl lvl-45">4.5+</span></div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profile-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('profile-modal').classList.remove('open')">✕</button>
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--dark);flex-shrink:0;" id="profile-avatar">YO</div>
+      <div>
+        <div style="font-size:18px;font-weight:700;" id="profile-name">—</div>
+        <div id="profile-level-badge" style="margin-top:4px;"></div>
+      </div>
+    </div>
+    <div id="profile-pack-section" style="display:none;margin-bottom:20px;">
+      <div class="section-label">🎟️ Clinics Count</div>
+      <div style="background:rgba(245,200,66,.08);border:1.5px solid rgba(245,200,66,.2);border-radius:14px;padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:600;color:var(--gold);">10-Class Pack</div>
+          <div style="font-size:13px;color:var(--muted);" id="profile-pack-count">0 / 10 used</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="profile-pack-dots"></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;" id="profile-pack-remaining"></div>
+      </div>
+    </div>
+    <div class="section-label">📋 Activity</div>
+    <div id="profile-bookings"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+  </div>
+</div>
+
+<script>
+// ── SUPABASE ──
+const SUPABASE_URL='https://kaiqqguzzjhcjqpksazz.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthaXFxZ3V6empoY2pxcGtzYXp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1MzMyMDQsImV4cCI6MjA5MDEwOTIwNH0.HfxfBIDIxapsctYJ0f5-SMsRM48W3Zpt-d2uYTgveFo';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+// ── HELPERS ──
+const LVL_CLS={'3.0':'lvl lvl-30','3.5':'lvl lvl-35','4.0':'lvl lvl-40','4.5':'lvl lvl-45','3.5-4.0':'lvl lvl-mix','3.0-3.5':'lvl lvl-mix'};
+const LVL_LBL={'3.0':'3.0','3.5':'3.5','4.0':'4.0','4.5':'4.5+','3.5-4.0':'3.5/4.0','3.0-3.5':'3.0/3.5'};
+function lc(l){return LVL_CLS[l]||'lvl';}
+function ll(l){return LVL_LBL[l]||l;}
+function fmtTime(t){const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+(m<10?'0'+m:m)+' '+(h>=12?'PM':'AM');}
+function getLeft(dl){const d=dl-Date.now();if(d<=0)return'0:00';const mn=Math.floor(d/60000),sc=Math.floor((d%60000)/1000);return mn+':'+(sc<10?'0':'')+sc;}
+const DAY_ORDER={Monday:0,Tuesday:1,Wednesday:2,Thursday:3,Friday:4,Saturday:5,Sunday:6};
+function sortSlots(arr){return [...arr].sort((a,b)=>DAY_ORDER[a.day]-DAY_ORDER[b.day]||a.time.localeCompare(b.time));}
+function canSeeSlot(slotLevel,clientLevel){
+  if(slotLevel===clientLevel)return true;
+  if(slotLevel==='3.5-4.0'&&(clientLevel==='3.5'||clientLevel==='4.0'))return true;
+  if(slotLevel==='3.0-3.5'&&(clientLevel==='3.0'||clientLevel==='3.5'))return true;
+  if(slotLevel==='3.5'&&clientLevel==='3.0')return true;
+  return false;
+}
+
+// ── STATE ──
+const S={user:null,isCoach:false,profile:null,slots:[],bookings:[],clients:[],selSlot:null,selPay:null,selPackPay:null,editEmail:null};
+let isSignup=false;
+
+// ── INIT ──
+async function init(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(session){
+    S.user=session.user;
+    await loadProfile();
+  }
+}
+
+async function loadProfile(){
+  const{data}=await sb.from('clients').select('*').eq('email',S.user.email).single();
+  S.profile=data;
+  if(S.user.email==='nik@niktennis.com'||S.user.email==='nikola@niktennis.com'){
+    S.isCoach=true;
+    showScreen('coach');
+    refreshCoach();
+  } else {
+    S.isCoach=false;
+    showScreen('client');
+    refreshClient();
+  }
+}
+
+// ── AUTH ──
+function toggleSignup(){
+  isSignup=!isSignup;
+  document.getElementById('signup-extras').style.display=isSignup?'block':'none';
+  document.getElementById('auth-btn').textContent=isSignup?'Create Account →':'Sign In →';
+  document.getElementById('toggle-btn').textContent=isSignup?'Already have an account? Sign In':'Don\'t have an account? Sign Up';
+  document.getElementById('auth-error').style.display='none';
+}
+
+async function handleAuth(){
+  const email=document.getElementById('auth-email').value.trim();
+  const password=document.getElementById('auth-password').value;
+  const errEl=document.getElementById('auth-error');
+  errEl.style.display='none';
+  if(!email||!password){errEl.textContent='Please enter email and password.';errEl.style.display='block';return;}
+
+  if(isSignup){
+    const name=document.getElementById('auth-name').value.trim();
+    const level=document.getElementById('auth-level').value;
+    if(!name){errEl.textContent='Please enter your name.';errEl.style.display='block';return;}
+    if(!level){errEl.textContent='Please select your USTA level.';errEl.style.display='block';return;}
+    const{data,error}=await sb.auth.signUp({email,password});
+    if(error){errEl.textContent=error.message;errEl.style.display='block';return;}
+    // Create client profile
+    await sb.from('clients').insert({name,email,level,pack:0,total:0,contact:email});
+    S.user=data.user;
+    S.profile={name,email,level,pack:0,total:0};
+    S.isCoach=false;
+    showScreen('client');refreshClient();
+  } else {
+    const{data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error){errEl.textContent='Wrong email or password.';errEl.style.display='block';return;}
+    S.user=data.user;
+    await loadProfile();
+  }
+}
+
+function askCoachPassword(){
+  const pw=prompt('Enter coach password:');
+  if(pw==='1111'){
+    S.isCoach=true;
+    S.user={email:'nik@niktennis.com'};
+    S.profile={name:'Nik',email:'nik@niktennis.com',level:'4.5',pack:0,total:0};
+    showScreen('coach');
+    refreshCoach();
+  }
+}
+
+function coachLogin(){showScreen('login');document.getElementById('auth-email').value='nik@niktennis.com';}
+
+async function signOut(){
+  await sb.auth.signOut();
+  S.user=null;S.profile=null;S.isCoach=false;
+  showScreen('splash');
+}
+
+// ── NAV ──
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+// ── COACH ──
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='bookings')renderBookings();
+  if(tab==='clients')renderClients();
+  if(tab==='settings')renderSettingsClients();
+}
+
+async function refreshCoach(){
+  document.getElementById('coach-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const{data:slots}=await sb.from('slots').select('*');
+  const{data:bookings}=await sb.from('bookings').select('*');
+  const{data:clients}=await sb.from('clients').select('*');
+  S.slots=slots||[];S.bookings=bookings||[];S.clients=clients||[];
+  const confirmed=(bookings||[]).filter(b=>b.status==='confirmed');
+  const paidCash=confirmed.filter(b=>b.payment!=='package').length;
+  document.getElementById('s-slots').textContent=S.slots.length;
+  document.getElementById('s-booked').textContent=confirmed.length;
+  document.getElementById('s-revenue').textContent='$'+paidCash*70;
+  document.getElementById('c-count').textContent=(clients||[]).length;
+  renderSlots();
+}
+
+function renderSlots(){
+  const el=document.getElementById('slots-list');
+  if(!S.slots.length){el.innerHTML='<div class="empty-state"><div class="ei">📅</div>No slots yet.</div>';return;}
+  el.innerHTML=sortSlots(S.slots).map(s=>{
+    const slotBookings=S.bookings.filter(b=>b.slot_id===s.id);
+    const pending=slotBookings.filter(b=>b.status==='pending').length;
+    const left=s.max-slotBookings.length,full=left<=0;
+    const studentList=slotBookings.map(b=>{
+      const c=S.clients.find(x=>x.email===b.client_email);
+      const name=c?c.name:b.client_name;
+      const level=c&&c.level?`<span class="${lc(c.level)}">${ll(c.level)}</span>`:'';
+      const ip=b.status==='pending';
+      return`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--border);">
+        <span>👤</span><span style="font-size:13px;font-weight:500;">${name}</span>${level}
+        ${ip?'<span class="pending-badge" style="font-size:9px;">PENDING</span>':''}
+      </div>`;
+    }).join('');
+    const emptySlots=Array(Math.max(0,left)).fill(0).map(()=>`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--border);opacity:.3;"><span>➕</span><span style="font-size:12px;color:var(--muted);">Open spot</span></div>`).join('');
+    return`<div class="slot-card">
+      <div style="display:flex;justify-content:space-between;width:100%;margin-bottom:10px;">
+        <div>
+          <div style="font-size:15px;font-weight:600;">${s.day} · ${fmtTime(s.time)}</div>
+          <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
+            <span class="${lc(s.level)}">${ll(s.level)}</span>
+            <span style="font-size:12px;color:var(--muted);">90 min · $70</span>
+          </div>
+          ${s.location?`<div style="font-size:12px;color:var(--muted);margin-top:3px;">📍 ${s.location}</div>`:''}
+          ${pending?`<div style="margin-top:4px;"><span class="pending-badge">⏳ ${pending} pending</span></div>`:''}
+        </div>
+        <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+          <div class="spots-badge ${full?'full':''}">${full?'FULL':left+' left'}</div>
+          <button class="btn-icon" onclick="delSlot(${s.id})">🗑</button>
+        </div>
+      </div>
+      <div style="width:100%;">${studentList}${emptySlots}</div>
+    </div>`;
+  }).join('');
+}
+
+async function addSlot(){
+  const day=document.getElementById('s-day').value,time=document.getElementById('s-time').value;
+  const level=document.getElementById('s-level').value,max=+document.getElementById('s-max').value;
+  const location=document.getElementById('s-location').value;
+  const label=day.substring(0,3)+' '+fmtTime(time);
+  await sb.from('slots').insert({day,time,level,max,location,label});
+  refreshCoach();
+}
+
+async function delSlot(id){
+  await sb.from('bookings').delete().eq('slot_id',id);
+  await sb.from('slots').delete().eq('id',id);
+  refreshCoach();
+}
+
+async function renderBookings(){
+  const el=document.getElementById('bookings-list');
+  const{data:bookings}=await sb.from('bookings').select('*').order('created_at',{ascending:false});
+  const{data:clients}=await sb.from('clients').select('*');
+  S.bookings=bookings||[];S.clients=clients||[];
+  if(!S.bookings.length){el.innerHTML='<div class="empty-state"><div class="ei">📋</div>No bookings yet.</div>';return;}
+  const now=Date.now();
+  const upcoming=S.bookings.filter(b=>b.status==='pending'||(b.status==='confirmed'&&new Date(b.created_at).getTime()>now-7*24*60*60*1000));
+  const past=S.bookings.filter(b=>b.status==='confirmed'&&new Date(b.created_at).getTime()<=now-7*24*60*60*1000);
+  const renderItem=(b)=>{
+    const ip=b.status==='pending';const c=(clients||[]).find(x=>x.email===b.client_email);
+    return`<div class="list-item" style="${ip?'border-color:rgba(249,115,22,.35);':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="item-name">${b.client_name}
+            ${c&&c.level?`<span class="${lc(c.level)}">${ll(c.level)}</span>`:''}
+            ${b.payment==='package'?'<span class="pkg-badge">PACK</span>':''}
+            ${ip?'<span class="pending-badge">PENDING</span>':''}
+          </div>
+          <div class="item-detail">${b.slot_label} · ${b.payment==='venmo'?'Venmo @Nikola-Krajic':b.payment==='zelle'?'Zelle 914-329-4034':b.payment==='package'?'Pack':'Card'}</div>
+          ${ip&&b.deadline?`<div style="font-size:11px;color:var(--orange);margin-top:3px;">⏱ ${getLeft(b.deadline)} remaining</div>`:''}
+        </div>
+        <div style="font-size:12px;font-weight:600;color:${ip?'var(--orange)':b.payment==='package'?'var(--gold)':'var(--green)'};">${ip?'Awaiting $70':b.payment==='package'?'Pack':'$70 ✓'}</div>
+      </div>
+      ${ip?`<div class="item-actions"><button class="btn-sm green" onclick="markPaid(${b.id})">✓ Mark as Paid</button></div>`:''}
+    </div>`;
+  };
+  let html='';
+  if(upcoming.length){html+=`<div class="section-label">Upcoming</div>`+upcoming.map(renderItem).join('');}
+  if(past.length){html+=`<div class="section-label" style="margin-top:16px;">Past</div>`+past.map(renderItem).join('');}
+  el.innerHTML=html||'<div class="empty-state"><div class="ei">📋</div>No bookings yet.</div>';
+}
+
+function selPackPay(el,m){
+  document.querySelectorAll('#pack-purchase-modal .pay-option').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');S.selPackPay=m;
+  const btn=document.getElementById('pack-confirm-btn');
+  btn.disabled=false;
+  btn.textContent=m==='venmo'?'Confirm — Pay via Venmo':'Confirm — Pay via Zelle';
+}
+
+async function markPaid(id){
+  const b=S.bookings.find(x=>x.id===id);
+  await sb.from('bookings').update({status:'confirmed'}).eq('id',id);
+  // If it's a pack purchase — activate the pack
+  if(b&&b.slot_label==='10-Class Pack Purchase'){
+    await sb.from('clients').update({pack:10}).eq('email',b.client_email);
+  }
+  renderBookings();refreshCoach();
+}
+
+async function renderClients(){
+  const el=document.getElementById('clients-list');
+  const f=document.getElementById('c-filter').value;
+  const{data:clients}=await sb.from('clients').select('*');
+  S.clients=clients||[];
+  document.getElementById('c-count').textContent=S.clients.length;
+  let list=f==='all'?S.clients:S.clients.filter(c=>c.level===f);
+  if(!list.length){el.innerHTML=`<div class="empty-state"><div class="ei">👥</div>No clients${f!=='all'?' at this level':''} yet.</div>`;return;}
+  el.innerHTML=list.map(c=>`
+    <div class="list-item">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="item-name">${c.name} ${c.pack>0?`<span class="pkg-badge">${c.pack} left</span>`:''}</div>
+          <div class="item-detail">${c.contact||c.email} · ${c.total||0} session${c.total!==1?'s':''}</div>
+        </div>
+        ${c.level?`<span class="${lc(c.level)}">${ll(c.level)}</span>`:`<span style="color:var(--orange);font-size:12px;">No level</span>`}
+      </div>
+      <div class="item-actions">
+        <button class="btn-sm" onclick="openLvlModal('${c.email}')">✏️ Level</button>
+        <button class="btn-sm red" onclick="removeClient('${c.email}')">Remove</button>
+        ${c.pack===1?'<span style="color:var(--red);font-size:11px;font-weight:600;">⚠️ Last lesson!</span>':''}
+      </div>
+    </div>`).join('');
+}
+
+async function addClientManually(){
+  const name=document.getElementById('c-name').value.trim();
+  if(!name)return;
+  const level=document.getElementById('c-level').value;
+  const contact=document.getElementById('c-contact').value.trim();
+  const email=contact.includes('@')?contact:name.toLowerCase().replace(/\s+/g,'.')+Math.floor(Math.random()*1000)+'@niktennis';
+  await sb.from('clients').insert({name,email,level,pack:0,total:0,contact:contact||'—'});
+  document.getElementById('c-name').value='';document.getElementById('c-contact').value='';
+  renderClients();refreshCoach();
+}
+
+async function removeClient(email){
+  if(!confirm('Remove this client?'))return;
+  await sb.from('clients').delete().eq('email',email);
+  renderClients();refreshCoach();
+}
+
+function openLvlModal(email){
+  S.editEmail=email;
+  const c=S.clients.find(x=>x.email===email);
+  document.getElementById('lvl-modal-name').textContent=c?c.name:'';
+  document.getElementById('lvl-modal').classList.add('open');
+}
+
+async function setLevel(lvl){
+  if(!S.editEmail)return;
+  await sb.from('clients').update({level:lvl}).eq('email',S.editEmail);
+  document.getElementById('lvl-modal').classList.remove('open');
+  renderClients();renderSettingsClients();
+}
+
+async function renderSettingsClients(){
+  const el=document.getElementById('settings-clients-list');
+  const search=(document.getElementById('settings-search').value||'').toLowerCase();
+  const{data:clients}=await sb.from('clients').select('*');
+  let list=(clients||[]).filter(c=>!search||c.name.toLowerCase().includes(search));
+  if(!list.length){el.innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px 0;">No clients found.</div>';return;}
+  el.innerHTML=list.map(c=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:13px;font-weight:500;">${c.name}</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        ${c.level?`<span class="${lc(c.level)}">${ll(c.level)}</span>`:'<span style="color:var(--orange);font-size:11px;">No level</span>'}
+        <button class="btn-sm" onclick="openLvlModal('${c.email}')">✏️</button>
+      </div>
+    </div>`).join('');
+}
+
+function copyLink(btn){
+  navigator.clipboard.writeText('https://niktennis.netlify.app').catch(()=>{});
+  btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',2000);
+}
+
+// ── CLIENT ──
+async function refreshClient(){
+  const u=S.user;
+  // Refresh profile from DB
+  const{data:profile}=await sb.from('clients').select('*').eq('email',u.email).single();
+  S.profile=profile;
+  const c=profile;
+  if(!c){
+    document.getElementById('c-greeting').textContent='Hey!';
+    document.getElementById('c-sublabel').textContent='Waiting for level assignment';
+    document.getElementById('client-slots').innerHTML='<div class="empty-state"><div class="ei">⏳</div>Your coach hasn\'t assigned your level yet.</div>';
+    return;
+  }
+  document.getElementById('c-greeting').textContent='Hey, '+c.name.split(' ')[0]+'!';
+  document.getElementById('c-chip').textContent=c.name.split(/\s/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('c-sublabel').textContent=c.level?`Level ${ll(c.level)} sessions`:'Waiting for level assignment';
+  document.getElementById('pkg-banner').style.display=c.pack>0?'flex':'none';
+  document.getElementById('pricing-card').style.display=c.pack>0?'none':'block';
+  if(c.pack>0)document.getElementById('pkg-left').textContent=c.pack;
+  document.getElementById('pkg-last-alert').style.display=c.pack===1?'block':'none';
+  if(!c.level){
+    document.getElementById('client-slots').innerHTML='<div class="empty-state"><div class="ei">⏳</div>Your coach hasn\'t assigned your level yet.</div>';
+    return;
+  }
+  // Load slots and bookings
+  const{data:slots}=await sb.from('slots').select('*');
+  const{data:bookings}=await sb.from('bookings').select('*');
+  S.slots=slots||[];S.bookings=bookings||[];
+  renderClientBookings();
+  renderClientSlots();
+}
+
+function renderClientBookings(){
+  const el=document.getElementById('client-bookings-list');
+  const myBookings=S.bookings.filter(b=>b.client_email===S.user.email&&b.status!=='expired');
+  if(!myBookings.length){el.innerHTML='<div style="font-size:13px;color:var(--muted);padding:4px 0 16px;">No bookings yet.</div>';return;}
+  el.innerHTML=myBookings.map(b=>`
+    <div style="background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13px;font-weight:600;">${b.slot_label}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${b.payment==='package'?'Pack lesson':b.payment==='venmo'?'Venmo':'Zelle'}</div>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:${b.status==='confirmed'?'var(--green)':'var(--orange)'};">${b.status==='confirmed'?'✓ Confirmed':'⏳ Pending'}</div>
+    </div>`).join('');
+}
+
+function renderClientSlots(){
+  const el=document.getElementById('client-slots');
+  const c=S.profile;
+  const mySlots=sortSlots(S.slots.filter(s=>canSeeSlot(s.level,c.level)));
+  if(!mySlots.length){el.innerHTML=`<div class="empty-state"><div class="ei">🎾</div>No ${ll(c.level)} sessions scheduled yet.</div>`;return;}
+  const days=[...new Set(mySlots.map(s=>s.day))];
+  el.innerHTML=days.map(day=>{
+    const ds=mySlots.filter(s=>s.day===day);
+    return`<div class="day-group"><div class="day-label">${day}</div>${ds.map(s=>{
+      const slotBookings=S.bookings.filter(b=>b.slot_id===s.id);
+      const mb=slotBookings.find(b=>b.client_email===S.user.email);
+      const left=s.max-slotBookings.length,full=left<=0,disabled=full||!!mb,ip=mb&&mb.status==='pending';
+      return`<div class="client-slot ${disabled?'booked':''} ${ip?'pending-slot':''}" onclick="${disabled?'':'openModal('+s.id+')'}">
+        <div>
+          <div style="font-size:16px;font-weight:600;">${fmtTime(s.time)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">90 min · <span class="${lc(s.level)}">${ll(s.level)}</span></div>
+          ${s.location?`<div style="font-size:11px;color:var(--muted);margin-top:2px;">📍 ${s.location}</div>`:''}
+        </div>
+        <div style="text-align:right;">
+          <div class="slot-price-tag" style="${ip?'color:var(--orange);font-size:16px;':''}">${ip?'⏳':'$70'}</div>
+          <div style="font-size:11px;color:${left===1&&!full?'var(--orange)':'var(--muted)'};">${ip?'Pay to confirm':mb?'✓ Booked':full?'Full':left===1?'Last spot!':left+' spots left'}</div>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }).join('');
+}
+
+// ── MODAL ──
+function openModal(id){
+  const slot=S.slots.find(s=>s.id===id);if(!slot)return;
+  S.selSlot=slot;S.selPay=null;
+  document.getElementById('m-slot-name').textContent=slot.label;
+  document.getElementById('m-slot-meta').innerHTML=`<span class="${lc(slot.level)}">${ll(slot.level)}</span> <span style="font-size:11px;color:var(--muted);">· 90 min</span>${slot.location?`<div style="font-size:12px;color:var(--muted);margin-top:4px;">📍 ${slot.location}</div>`:''}`;
+  const c=S.profile,hasPack=c&&c.pack>0;
+  document.getElementById('m-pack-use').style.display=hasPack?'block':'none';
+  document.getElementById('m-buy-pack').style.display=hasPack?'none':'flex';
+  if(hasPack)document.getElementById('m-pack-left').textContent=c.pack+' lesson'+(c.pack!==1?'s':'')+' remaining';
+  document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('sel'));
+  const btn=document.getElementById('m-confirm');btn.disabled=true;btn.textContent='Select Payment Method';
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+function selPay(el,m){
+  document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');S.selPay=m;
+  const btn=document.getElementById('m-confirm');btn.disabled=false;
+  btn.textContent=m==='venmo'?'Confirm — Pay via Venmo':'Confirm — Pay via Zelle';
+}
+
+async function buyPackDirect(){
+  document.getElementById('pack-purchase-modal').classList.add('open');
+}
+
+async function confirmPackPurchase(){
+  const method=S.selPackPay;
+  if(!method)return;
+  const c=S.profile;
+  // Save pending pack purchase as a booking
+  await sb.from('bookings').insert({
+    client_email:S.user.email,
+    client_name:c.name,
+    slot_id:null,
+    slot_label:'10-Class Pack Purchase',
+    payment:method,
+    status:'pending',
+    deadline:Date.now()+(60*60*1000)
+  });
+  document.getElementById('pack-purchase-modal').classList.remove('open');
+  const sendTo=method==='venmo'?'Venmo @Nikola-Krajic':'Zelle 914-329-4034';
+  showSuccess({icon:'⏳',orange:true,title:'Almost Done!',msg:`Send $600 to ${sendTo} with your name in the note. Pack activates once Nik confirms payment.`,rows:[['Pack','10 Classes'],['Amount','$600'],['Send To',method==='venmo'?'@Nikola-Krajic':'914-329-4034'],['Status','⏳ Pending']]});
+}
+
+async function buyPack(){
+  closeModal();
+  document.getElementById('pack-purchase-modal').classList.add('open');
+}
+
+async function confirmBooking(type){
+  const slot=S.selSlot,u=S.user,c=S.profile;
+  if(type==='package'){
+    const newPack=c.pack-1;
+    await sb.from('clients').update({pack:newPack,total:(c.total||0)+1}).eq('email',u.email);
+    await sb.from('bookings').insert({client_email:u.email,client_name:c.name,slot_id:slot.id,slot_label:slot.label,payment:'package',status:'confirmed',deadline:null});
+    S.profile.pack=newPack;
+    closeModal();
+    showSuccess({icon:'✓',orange:false,title:'Booked!',msg:newPack===0?'⚠️ That was your last pack lesson! Please renew.':'Spot confirmed using your pack.',rows:[['Session',slot.label],['Level',ll(slot.level)],['Payment','Pack Used'],['Remaining',newPack+' lessons left']]});
+  } else {
+    const deadline=Date.now()+(60*60*1000);
+    await sb.from('clients').update({total:(c.total||0)+1}).eq('email',u.email);
+    await sb.from('bookings').insert({client_email:u.email,client_name:c.name,slot_id:slot.id,slot_label:slot.label,payment:S.selPay,status:'pending',deadline});
+    closeModal();
+    const sendTo=S.selPay==='venmo'?'Venmo @Nikola-Krajic':'Zelle 914-329-4034';
+    showSuccess({icon:'⏳',orange:true,title:'Almost Done!',msg:`Send $70 to ${sendTo} with your name in the note. Spot held for 1 hour.`,rows:[['Session',slot.label],['Level',ll(slot.level)],['Send To',S.selPay==='venmo'?'@Nikola-Krajic':'914-329-4034'],['Amount','$70'],['Deadline','1 hour to pay']]});
+  }
+}
+
+function showSuccess({icon,orange,title,msg,rows}){
+  const ball=document.getElementById('s-ball'),ttl=document.getElementById('s-title');
+  ball.textContent=icon;
+  ball.style.background=orange?'radial-gradient(circle at 35% 35%,#f97316,#c2410c)':'radial-gradient(circle at 35% 35%,var(--green),#7ab02a)';
+  ball.style.boxShadow=orange?'0 0 60px rgba(249,115,22,.4)':'0 0 60px rgba(200,240,75,.4)';
+  ttl.style.color=orange?'var(--orange)':'var(--green)';ttl.textContent=title;
+  document.getElementById('s-msg').textContent=msg;
+  document.getElementById('s-detail').innerHTML=rows.map(([k,v])=>`<div class="row"><span class="k">${k}</span><span style="font-weight:600;">${v}</span></div>`).join('');
+  showScreen('success');
+}
+
+async function afterSuccess(){await refreshClient();showScreen('client');}
+
+// ── PROFILE ──
+async function openProfile(){
+  const c=S.profile;if(!c)return;
+  document.getElementById('profile-avatar').textContent=c.name.split(/\s/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('profile-name').textContent=c.name;
+  document.getElementById('profile-level-badge').innerHTML=c.level?`<span class="${lc(c.level)}">${ll(c.level)}</span>`:'';
+  const packSection=document.getElementById('profile-pack-section');
+  if(c.pack>0){
+    packSection.style.display='block';
+    const used=10-c.pack;
+    document.getElementById('profile-pack-count').textContent=used+' / 10 used';
+    document.getElementById('profile-pack-remaining').textContent=c.pack+' lesson'+(c.pack!==1?'s':'')+' remaining';
+    document.getElementById('profile-pack-dots').innerHTML=Array(10).fill(0).map((_,i)=>
+      `<div style="width:26px;height:26px;border-radius:50%;background:${i<used?'var(--green)':'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:${i<used?'var(--dark)':'var(--muted)'};">${i+1}</div>`
+    ).join('');
+  } else {packSection.style.display='none';}
+  const{data:bookings}=await sb.from('bookings').select('*').eq('client_email',S.user.email).order('created_at',{ascending:false});
+  const bEl=document.getElementById('profile-bookings');
+  if(!bookings||!bookings.length){bEl.innerHTML='<div class="empty-state" style="padding:20px 0;"><div class="ei">🎾</div>No bookings yet.</div>';
+  } else {
+    const now=Date.now();
+    const upcoming=bookings.filter(b=>b.status==='pending'||(b.status==='confirmed'&&new Date(b.created_at).getTime()>now-7*24*60*60*1000));
+    const past=bookings.filter(b=>b.status==='confirmed'&&new Date(b.created_at).getTime()<=now-7*24*60*60*1000);
+    const ri=(b)=>`<div style="background:var(--dark);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13px;font-weight:600;">${b.slot_label}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${b.payment==='package'?'Pack lesson':b.payment==='venmo'?'Venmo':'Zelle'}</div>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:${b.status==='confirmed'?'var(--green)':'var(--orange)'};">${b.status==='confirmed'?'✓ Confirmed':'⏳ Pending'}</div>
+    </div>`;
+    let html='';
+    if(upcoming.length)html+=`<div class="section-label">Upcoming</div>`+upcoming.map(ri).join('');
+    if(past.length)html+=`<div class="section-label" style="margin-top:12px;">Past</div>`+past.map(ri).join('');
+    bEl.innerHTML=html;
+  }
+  document.getElementById('profile-modal').classList.add('open');
+}
+
+// ── EXPIRY CHECK ──
+setInterval(async()=>{
+  const now=Date.now();
+  const{data:pending}=await sb.from('bookings').select('*').eq('status','pending');
+  if(!pending)return;
+  for(const b of pending){
+    if(b.deadline&&now>b.deadline){
+      await sb.from('bookings').update({status:'expired'}).eq('id',b.id);
+      const{data:c}=await sb.from('clients').select('total').eq('email',b.client_email).single();
+      if(c)await sb.from('clients').update({total:Math.max(0,(c.total||1)-1)}).eq('email',b.client_email);
+    }
+  }
+},30000);
+
+// ── START ──
+init();
+</script>
+</body>
+</html>
